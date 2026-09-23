@@ -51,11 +51,11 @@ function delegate {
     shift
     if [[ ${${zshctl[$delegate]}[1]} = '/' ]]; then
         source $zshctl[$delegate]
-        (( ${+functions_source[$delegate]} )) ||
+        (( ${+functions[$delegate]} )) ||
             abend 'unable to source `%s`.' $delegate
         zshctl[$delegate]=':'
     fi
-    (( ${+functions_source[$delegate]} )) ||
+    (( ${+functions[$delegate]} )) ||
         abend 'fatal: no such command `%s`.' ${delegate//:/ }
     _zshctl_execute $delegate "$@"
 }
@@ -108,7 +108,7 @@ function _zshctl_descend_completion {
     typeset complete=${args//#:args/:complete}
     if [[ ${${zshctl[$delegate]}[1]} = '/' ]]; then
         source $zshctl[$delegate]
-        (( ${+functions_source[$delegate]} )) ||
+        (( ${+functions[$delegate]} )) ||
             abend 'unable to source `%s`.' $delegate
         zshctl[$delegate]=':'
     fi
@@ -190,8 +190,8 @@ function _zshctl_encache {
     typeset func=${encache//#:encache/:execute}
     if [[ ${${zshctl[$func]}[1]} = '/' ]]; then
         source $zshctl[$func]
-        (( ${+functions_source[$func]} )) || abend 'unable to source `%s`.' $func
-        (( ${+functions_source[$encache]} )) || abend 'unable to source `%s`.' $encache
+        (( ${+functions[$func]} )) || abend 'unable to source `%s`.' $func
+        (( ${+functions[$encache]} )) || abend 'unable to source `%s`.' $encache
         zshctl[$func]=':'
     fi
     typeset -A completions=()
@@ -274,8 +274,9 @@ function {
         # to the source file or to `:` after the file is sourced. When sourced,
         # you can find the source file in the `functions_source` associative
         # array. Note that `${+functions_source[does_not_exist]}` always returns
-        # `1`, even if the function does not exist, so we rely on `zshctl` to
-        # determine command existance.
+        # `1`, even if the function does not exist, so `zshctl` records which
+        # commands can be sourced and the ordinary `functions` table verifies
+        # what the source actually defined.
         for src in "$dir"/commands/**/command.zsh(N); do
             func=${${src#$dir/commands/}%/command.zsh}
             zshctl[:execute:${func//\//:}]=$src
