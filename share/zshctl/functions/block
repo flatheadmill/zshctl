@@ -51,9 +51,9 @@ typeset -gA o_block=( pids '' stop 0 indented 1 user 0 )
 # The block and creates a subshell that we can use to indent the output of a
 # series of build pipeline commands.
 
-typeset indent=4
+integer indent=4
 if [[ $1 = -i ]]; then
-    indent=$2 o_block[indented]=$2
+    indent=$2 o_block[indented]=$indent
     shift 2
 fi
 
